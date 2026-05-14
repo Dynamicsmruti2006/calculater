@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevCalc | FullStack Calculator</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('arithmetic')">Arithmetic</button>
+            <button class="tab-btn" onclick="switchTab('programmer')">Conversions</button>
+        </div>
+
+        <!-- ARITHMETIC SCREEN -->
+        <div id="arithmetic-tab" class="tab-content active">
+            <div class="display">
+                <div id="calc-history" class="history"></div>
+                <div id="calc-display" class="current-value">0</div>
+            </div>
+            <div class="keypad">
+                <button class="btn clear" onclick="clearCalculator()">AC</button>
+                <button class="btn op" onclick="setOperator('div')">÷</button>
+                <button class="btn op" onclick="setOperator('mul')">×</button>
+                <button class="btn op" onclick="setOperator('sub')">−</button>
+                
+                <button class="btn num" onclick="appendNumber(7)">7</button>
+                <button class="btn num" onclick="appendNumber(8)">8</button>
+                <button class="btn num" onclick="appendNumber(9)">9</button>
+                <button class="btn op" onclick="setOperator('add')">+</button>
+                
+                <button class="btn num" onclick="appendNumber(4)">4</button>
+                <button class="btn num" onclick="appendNumber(5)">5</button>
+                <button class="btn num" onclick="appendNumber(6)">6</button>
+            
+                
+                <button class="btn num" onclick="appendNumber(1)">1</button>
+                <button class="btn num" onclick="appendNumber(2)">2</button>
+                <button class="btn num" onclick="appendNumber(3)">3</button>
+                
+                <button class="btn num zero" onclick="appendNumber(0)">0</button>
+                <button class="btn num" onclick="appendNumber('.')">.</button>
+                <button class="btn equals" onclick="calculateResult()">=</button>
+            </div>
+        </div>
+
+        <!-- PROGRAMMER / CONVERTER SCREEN -->
+        <div id="programmer-tab" class="tab-content">
+            <div class="display">
+                <div id="conv-display" class="current-value">0</div>
+                <div id="conv-error" class="error-text"></div>
+            </div>
+            <div class="converter-controls">
+                <div class="form-group">
+                    <label>Conversion Mode</label>
+                    <select id="conv-mode">
+                        <option value="dec_to_bin">Dec → Binary</option>
+                        <option value="bin_to_dec">Binary → Dec</option>
+                        <option value="bin_to_oct">Binary → Octal</option>
+                        <option value="oct_to_dec">Octal → Dec</option>
+                        <option value="bin_to_hex">Binary → Hex</option>
+                        <option value="hex_to_dec">Hex → Dec</option>
+                        <option value="oct_to_hex">Octal → Hex</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Input Value</label>
+                    <input type="text" id="conv-input" placeholder="Enter value..." autocomplete="off">
+                </div>
+                <button class="btn convert-btn" onclick="convertNumber()">Convert</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Initialize Pyodide
+        async function initPyodide() {
+            window.pyodide = await loadPyodide({
+                indexURL: "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/"
+            });
+            // Load the Python code
+            await window.pyodide.runPython( `
+class CalculationEngine:
+    @staticmethod
+    def arithmetic(op, num1, num2):
+        if op == 'add':
+            return num1 + num2
+        elif op == 'sub':
+            return num1 - num2
+        elif op == 'mul':
+            return num1 * num2
+        elif op == 'div':
+            if num2 == 0:
+                raise ZeroDivisionError("Cannot divide by zero")
+            return num1 / num2
+        else:
+            raise ValueError(f"Unsupported operation: {op}")
+
+    @staticmethod
+    def convert(conversion_type, value):
+        value = value.strip()
+        try:
+            if conversion_type == 'dec_to_bin':
+                return bin(int(value))[2:]
+            
+            elif conversion_type == 'bin_to_dec':
+                return str(int(value, 2))
+            
+            elif conversion_type == 'bin_to_oct':
+                dec = int(value, 2)
+                return oct(dec)[2:]
+            
+            elif conversion_type == 'oct_to_dec':
+                return str(int(value, 8))
+            
+            elif conversion_type == 'bin_to_hex':
+                dec = int(value, 2)
+                return hex(dec)[2:].upper()
+            
+            elif conversion_type == 'hex_to_dec':
+                return str(int(value, 16))
+            
+            elif conversion_type == 'oct_to_hex':
+                dec = int(value, 8)
+                return hex(dec)[2:].upper()
+            else:
+                raise ValueError(f"Unsupported conversion: {conversion_type}")
+        except ValueError:
+            raise ValueError("Invalid input for the selected conversion base.")
+
+engine = CalculationEngine()
+            `);
+        }
+        initPyodide();
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
